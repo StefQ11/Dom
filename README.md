@@ -27,7 +27,13 @@ Potem otwórz http://localhost:8000. Dwuklik w `index.html` nie wystarczy, bo pr
 
 Edytuj pliki w `src/`, potem uruchom `python3 build.py`.
 
-## Prywatna strona w internecie
+## Strona w internecie
+
+Strona działa przez GitHub Pages i jest publiczna: https://stefq11.github.io/Dom/
+
+Włączenie: Settings, Pages, Source „Deploy from a branch”, gałąź `main`, folder `/ (root)`. Na darmowym koncie repozytorium musi być publiczne. Każda zmiana w `main` odświeża stronę.
+
+## Gdyby strona miała być prywatna
 
 GitHub Pages na zwykłym koncie nie da strony prywatnej: z darmowego konta działa tylko z publicznego repozytorium, a z płatnego (Pro) strona i tak jest widoczna dla każdego, kto zna adres.
 
