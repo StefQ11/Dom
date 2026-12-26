@@ -2,19 +2,20 @@
 const LEN = 14.76, DEP = 10.41, H = 2.65;
 // [kierunek, a0, a1, b0, b1, otwory[a0,a1,y0,y1,typ]]  p = ściana biegnie wzdłuż frontu, q = w głąb
 const O = (a0, a1, y0, y1, t) => ({a0, a1, y0, y1, t});
-const O5 = {...O(.21, 2.46, .9, 2.3, 'w'), corner: 1}, O6 = O(6.03, 6.63, 0, 2.2, 'f'), DZ = O(6.95, 8.05, 0, 2.2, 'dz'), O3a = O(9.64, 11.44, .6, 2.3, 'w'), O3b = O(12.1, 13.9, .6, 2.3, 'w');
-const O1 = O(1.53, 4.23, 0, 2.3, 'bal'), O2a = O(5.13, 6.93, .9, 2.3, 'w'), O4a = O(7.83, 8.73, .7, 2.3, 'w'), O4b = O(9.63, 10.53, .7, 2.3, 'w'), O2b = O(11.43, 13.23, 0, 2.3, 'bal');
-const O7 = {...O(.45, 1.56, .9, 2.3, 'w'), corner: 1}, O2s = O(4.275, 6.075, 0, 2.3, 'f');
+const O5 = O(.66, 2.81, .9, 2.3, 'w'), O6 = O(6.03, 6.63, 1.2, 2.2, 'w'), DZ = O(6.95, 8.05, 0, 2.2, 'dz'), O3a = O(9.64, 11.44, .6, 2.3, 'w'), O3b = O(12.1, 13.9, .6, 2.3, 'w');
+const O1 = O(1.53, 4.23, 0, 2.3, 'bal'), O2a = O(5.43, 6.63, .9, 2.3, 'w'), O4a = O(7.83, 8.73, .7, 2.3, 'w'), O4b = O(9.63, 10.53, .7, 2.3, 'w'), O2b = O(11.43, 13.23, 0, 2.3, 'bal');
+const O7 = O(.66, 1.56, .9, 2.3, 'w'), O2s = O(4.275, 6.075, 0, 2.3, 'f');
 const D = (a0, a1, hinge, side, h = 2.1) => ({a0, a1, y0: 0, y1: h, t: 'd', hinge, side});
 const HOLE = (a0, a1, h) => ({a0, a1, y0: 0, y1: h, t: 'hole'});
+const OSP = HOLE(1.1, 2.825, 2.65);   // otwór pod zabudowę: spiżarnia i lodówka
 const WALLS = [
   ['p', .21, 4.95, .21, .45, [O5]], ['p', 4.95, 9.01, .66, .9, [O6, DZ]], ['p', 9.01, 14.55, .21, .45, [O3a, O3b]],
-  ['p', .21, 14.55, 9.96, 10.2, [O1, O2a, O2b]],
+  ['p', .21, 14.55, 9.96, 10.2, [O1, O2a, O4b, O2b]],
   ['q', .45, 9.96, .21, .45, [O7, O2s]], ['q', .45, 9.96, 14.31, 14.55, []],
   ['q', .45, .9, 4.71, 4.95, []], ['q', .45, .9, 9.01, 9.25, []],
   // działowe 12 cm: nie niosą dachu, wiązary leżą na ścianach obwodowych
   ['q', .9, 9.96, 4.71, 4.83, [HOLE(4.215, 5.815, 2.65)]], ['q', .9, 9.96, 9.01, 9.13, [HOLE(4.595, 5.815, 2.65)]],
-  ['q', .45, 2.825, 3.54, 3.66, [{a0: 1.275, a1: 2.175, y0: 0, y1: 2.1, t: 'slide'}]], ['p', 3.54, 4.71, 2.825, 2.945, []],
+  ['q', .45, 2.825, 3.54, 3.66, [OSP]], ['p', 3.54, 4.71, 2.825, 2.945, []],
   ['q', .9, 4.215, 6.76, 6.88, [D(1.93, 2.83, 0, 1)]], ['p', 4.83, 6.76, 4.095, 4.215, []], ['p', 6.88, 9.01, 3.215, 3.335, [D(7.13, 8.13, 0, 1)]],
   ['p', 4.83, 9.01, 5.815, 5.935, [D(5.705, 6.605, 1, 1), D(8.01, 8.91, 1, -1)]], ['q', 5.935, 9.96, 7.14, 7.26, []], ['p', 7.26, 8.16, 8.1, 8.2, []],
   ['p', 9.13, 12.98, 4.475, 4.595, [D(10.14, 11.04, 1, -1)]],
@@ -26,7 +27,7 @@ const KOM = [4.71, 5.05, 3.55, 4.05];   // mały komin 34 x 50 cm w ścianie mi�
 const WLAZ = [7.92, 8.62, 3.5, 4.7];   // schody strychowe 70 x 120 między wiązarami
 const ROOMS = [   // nr, nazwa, m2 z projektu, prostokąty [p0,p1,q0,q1], farba, posadzka
   ['1.3', 'Salon z kuchnią', '37,5', [[.45, 3.54, .45, 3.605], [3.54, 4.71, 2.945, 3.605], [.45, 4.71, 3.605, 9.96]], 'white', 'oak'],
-  ['1.4', 'Spiżarnia', '2,4', [[3.66, 4.71, .45, 2.825]], 'white', 'tileD'],
+  ['1.4', 'Spiżarnia', '1,9', [[3.66, 4.71, .45, 2.825], [3.54, 3.66, 1.1, 2.825]], 'white', 'tileD'],
   ['1.12', 'Pom. gospodarcze', '6,2', [[4.83, 6.76, .9, 4.095]], 'white', 'tileD'],
   ['1.1', 'Wiatrołap', '4,9', [[6.88, 9.01, .9, 3.215]], 'white', 'tileD'],
   ['1.2', 'Hall', '13,4', [[4.83, 9.01, 4.215, 5.815], [6.88, 9.01, 3.335, 4.215], [9.13, 12.86, 4.595, 5.815], [4.71, 4.83, 4.215, 5.815], [9.01, 9.13, 4.595, 5.815]], 'white', 'oak'],
@@ -87,9 +88,9 @@ function buildShell() {
   /* ocieplenie, tynk, okładzina – podział wg elewacji A5, A6 */
   const X0 = -.35, X1 = 2.74;
   const bands = [   // [kierunek, a0, a1, lico, w głąb(+1/-1), otwory, strefy tynku antracytowego [a0,a1,y0,y1], y1]
-    ['p', 0, 5.1, 0, 1, [{...O5, a0: 0}], [[0, 2.54, .82, 2.38]]], ['p', 5.1, 8.8, .45, 1, [O6, DZ], [[5.1, 8.8, X0, X1]]], ['p', 8.8, LEN, 0, 1, [O3a, O3b], [[9.56, 13.98, .52, 2.38]]],
-    ['p', 0, LEN, DEP, -1, [O1, O2a, O2b], [[1.43, 13.33, X0, 2.4]]],
-    ['q', 0, DEP, 0, 1, [{...O7, a0: 0}, O2s], [[0, 1.64, .82, 2.38], [4.175, 6.175, X0, 2.4]]], ['q', 0, DEP, LEN, -1, [], []]
+    ['p', 0, 5.1, 0, 1, [O5], [[.58, 2.89, .82, 2.38]]], ['p', 5.1, 8.8, .45, 1, [O6, DZ], [[5.1, 8.8, X0, X1]]], ['p', 8.8, LEN, 0, 1, [O3a, O3b], [[9.56, 13.98, .52, 2.38]]],
+    ['p', 0, LEN, DEP, -1, [O1, O2a, O4b, O2b], [[1.43, 13.33, X0, 2.4]]],
+    ['q', 0, DEP, 0, 1, [O7, O2s], [[.58, 1.64, .82, 2.38], [4.175, 6.175, X0, 2.4]]], ['q', 0, DEP, LEN, -1, [], []]
   ];
   BANDS.push(...bands);
   const panel = (b, off0, off1, pick, step) => { const [d, a0, a1, face, s, op, zn] = b, e0 = off0 || .0315, lim = [a0 + (d === 'q' ? e0 : off0 && !a0 ? .032 : 0), a1 - (d === 'q' ? e0 : off0 && a1 === LEN ? .032 : 0)];
@@ -155,14 +156,14 @@ function buildRoof(v) {
 }
 
 /* stolarka */
-function win(w, o, out, sash, kind, key) {   // kind: 'fix' = sama szyba w ramie, 'tilt' = jedno skrzydło uchylne, klamka u góry
+function win(w, o, out, sash, kind, key, gm = 'glass') {   // kind: 'fix' = sama szyba w ramie, 'tilt' = jedno skrzydło uchylne, klamka u góry
     // out: +1 gdy na zewnątrz jest w stronę malejącego b
   const [d, , , b0, b1] = w, f0 = out > 0 ? b0 + .0 : b1 - .08, f1 = f0 + .08, mid = (f0 + f1) / 2, F = .06, B = (m, a0, a1, y0, y1, c0 = f0, c1 = f1) => wb(w, m, a0, a1, y0, y1, c0, c1);
   const {a0, a1, y0, y1} = o; B('anth', a0, a1, y1 - F, y1); B('anth', a0, a1, y0, y0 + F); B('anth', a0, a0 + F, y0 + F, y1 - F); B('anth', a1 - F, a1, y0 + F, y1 - F);
-  if (kind === 'fix') { B('glass', a0 + F, a1 - F, y0 + F, y1 - F, mid - .012, mid + .012); return; }
+  if (kind === 'fix') { B(gm, a0 + F, a1 - F, y0 + F, y1 - F, mid - .012, mid + .012); return; }
   let x = a0 + F; const W = a1 - a0 - 2 * F, back = cur; sash.forEach((k, i) => { const x1 = x + W * k, s = .055, z0 = f0 - .012, z1 = f1 + .012, L = key ? layer('skrz_' + key + i, [8.5, 9]) : null;
     B('anth', x, x1, y1 - F - s, y1 - F, z0, z1); B('anth', x, x1, y0 + F, y0 + F + s, z0, z1); B('anth', x, x + s, y0 + F, y1 - F, z0, z1); B('anth', x1 - s, x1, y0 + F, y1 - F, z0, z1);
-    B('glass', x + s, x1 - s, y0 + F + s, y1 - F - s, mid - .012, mid + .012); if (kind === 'tilt') { const c = (a0 + a1) / 2, zi = out > 0 ? z1 : z0 - .03; B('steel', c - .07, c + .07, y1 - F - .04, y1 - F - .016, zi, zi + .03); } else if (sash.length === 1 || i === 0) { const hx = i === sash.length - 1 ? x + .03 : x1 - .03, zi = out > 0 ? z1 : z0 - .03; B('steel', hx - .012, hx + .012, (y0 + y1) / 2 - .07, (y0 + y1) / 2 + .07, zi, zi + .03); } if (L) { const left = i === 0, hx = left ? x : x1, hz = out > 0 ? z1 : z0; pivot(L, hx, 0, hz); act(key, 'Okno otwarte', 'Okno zamknięte', L, k => { L.g.rotation.y = (left ? 1 : -1) * (out > 0 ? -1 : 1) * -1 * k * 1.35; }); cur = back; } x = x1; });
+    B(gm, x + s, x1 - s, y0 + F + s, y1 - F - s, mid - .012, mid + .012); if (kind === 'tilt') { const c = (a0 + a1) / 2, zi = out > 0 ? z1 : z0 - .03; B('steel', c - .07, c + .07, y1 - F - .04, y1 - F - .016, zi, zi + .03); } else if (sash.length === 1 || i === 0) { const hx = (i || key && d === 'p') && i === sash.length - 1 ? x + .03 : x1 - .03, zi = out > 0 ? z1 : z0 - .03; B('steel', hx - .012, hx + .012, (y0 + y1) / 2 - .07, (y0 + y1) / 2 + .07, zi, zi + .03); } if (L && kind === 'tilt') { pivot(L, (a0 + a1) / 2, y0 + F, mid); act(key, 'Okno uchylone', 'Okno zamknięte', L, k => { L.g.rotation.x = -out * k * .17; }); cur = back; } else if (L && d === 'q') { pivot(L, out > 0 ? z1 : z0, 0, x); act(key, 'Okno otwarte', 'Okno zamknięte', L, k => { L.g.rotation.y = -out * k * 1.35; }); cur = back; } else if (L) { const left = i === 0 && sash.length > 1, hx = left ? x : x1, hz = out > 0 ? z1 : z0; pivot(L, hx, 0, hz); act(key, 'Okno otwarte', 'Okno zamknięte', L, k => { L.g.rotation.y = (left ? 1 : -1) * (out > 0 ? -1 : 1) * -1 * k * 1.35; }); cur = back; } x = x1; });
 }
 const DOORS = [];
 function hs() {   // drzwi podnoszono-przesuwne HS 270 x 230: lewe skrzydło jeździ, prawe stałe
@@ -172,20 +173,16 @@ function hs() {   // drzwi podnoszono-przesuwne HS 270 x 230: lewe skrzydło je�
   const L = layer('hsSkrzydlo', [8.85, 9]); sash(a0 + .055, m + .045, 10.06, 10.115); B('black', m - .02, m + .005, .85, 1.25, 10.03, 10.04); for (const y of [.88, 1.2]) B('black', m - .02, m + .005, y, y + .02, 10.03, 10.06);
   DOORS.push({L, slideX: 1.2, c: [a0 + .72, 10.08], s: 0, hs: 1}); layer('okna2', [8, 9]);
 }
-function cornerWin() {   // okno narożne w kuchni: dwie stałe szyby stykające się w narożu
-  const y0 = .9, y1 = 2.3, F = .06, a = .21, b = .29, P = O5.a1, Q = O7.a1;
-  for (const [u, v] of [[y0, y0 + F], [y1 - F, y1]]) { bx('anth', a, P, u, v, a, b); bx('anth', a, b, u, v, b, Q); } bx('anth', P - F, P, y0 + F, y1 - F, a, b); bx('anth', a, b, y0 + F, y1 - F, Q - F, Q);
-  bx('glass', .238, P - F, y0 + F, y1 - F, .238, .262); bx('glass', .238, .262, y0 + F, y1 - F, .262, Q - F); bx('black', .234, .266, y0 + F, y1 - F, .234, .266);
-}
 function buildOpenings() {
   layer('okna', [8, 9]);
   const [FL, , FR, BK, G1] = [WALLS[0], WALLS[1], WALLS[2], WALLS[3], WALLS[4]];
-  cornerWin(); win(WALLS[1], O6, 1, [1], 'fix'); win(FR, O3a, 1, [.5, .5], 0, 'oknoPatiL'); win(FR, O3b, 1, [.5, .5], 0, 'oknoPatiP');
-  hs(); win(BK, O2a, -1, [.5, .5], 0, 'oknoFilip'); win(BK, O2b, -1, [.5, .5], 0, 'oknoSyp'); win(G1, O2s, 1, [1], 'fix');
+  win(FL, O5, 1, [1], 'fix'); win(G1, O7, 1, [1], 0, 'oknoKuchnia'); win(WALLS[1], O6, 1, [1], 'tilt', 'oknoGosp', 'glassM'); win(BK, O4b, -1, [1], 'tilt', 'oknoLaz2', 'glassM'); win(FR, O3a, 1, [.5, .5], 0, 'oknoPatiL'); win(FR, O3b, 1, [.5, .5], 0, 'oknoPatiP');
+  hs(); win(BK, O2a, -1, [1], 0, 'oknoFilip'); win(BK, O2b, -1, [.5, .5], 0, 'oknoSyp'); win(G1, O2s, 1, [1], 'fix');
   const w = WALLS[1]; [[6.95, 7.02, 0, 2.2], [7.98, 8.05, 0, 2.2], [7.02, 7.98, 2.13, 2.2]].forEach(f => bx('anth', f[0], f[1], f[2], f[3], .66, .75));
   const dr = layer('drzwiZew', [8.9, 9]); dr.g.position.set(7.02, 0, -.7);   // skrzydło na zawiasie – otwiera się, gdy podchodzisz
   bx('anth', 0, .96, .015, 2.13, -.035, .035); bx('glassF', .56, .74, .3, 1.9, -.045, .045); bx('blackG', .55, .75, .29, 1.91, -.037, .037); rod('steel', [.84, .35, -.09], [.84, 1.85, -.09], .016, 12); [.5, 1.7].forEach(y => rod('steel', [.84, y, -.09], [.84, y, -.03], .01)); bx('steel', .84, .9, 1, 1.03, .035, .08);
-  layer('parapety', [11.95, 12]); [[O3a, 0, -1], [O3b, 0, -1]].forEach(([o]) => bx('zinc', o.a0 - .02, o.a1 + .02, o.y0 - .015, o.y0 + .01, -.04, .25)); [O2a].forEach(o => bx('zinc', o.a0 - .02, o.a1 + .02, o.y0 - .015, o.y0 + .01, 10.16, 10.45)); bx('zinc', -.04, 2.48, .885, .91, -.04, .22); bx('zinc', -.04, .22, .885, .91, .22, 1.58);
+  layer('parapety', [11.95, 12]); [[O3a, 0, -1], [O3b, 0, -1]].forEach(([o]) => bx('zinc', o.a0 - .02, o.a1 + .02, o.y0 - .015, o.y0 + .01, -.04, .25)); [O2a, O4b].forEach(o => bx('zinc', o.a0 - .02, o.a1 + .02, o.y0 - .015, o.y0 + .01, 10.16, 10.45)); bx('zinc', O5.a0 - .02, O5.a1 + .02, .885, .91, -.04, .25); bx('zinc', -.04, .25, .885, .91, O7.a0 - .02, O7.a1 + .02); bx('zinc', O6.a0 - .02, O6.a1 + .02, 1.185, 1.21, .41, .7);
+  for (const [d, , , f, s, op] of BANDS) for (const o of op) { const g = f + s * .208, c0 = Math.min(f + s * .002, g), c1 = Math.max(f + s * .002, g), t = .007, y0 = Math.max(o.y0, .012); wb([d], 'tynkA', o.a0, o.a0 + t, y0, o.y1, c0, c1); wb([d], 'tynkA', o.a1 - t, o.a1, y0, o.y1, c0, c1); wb([d], 'tynkA', o.a0 + t, o.a1 - t, o.y1 - t, o.y1, c0, c1); }   // zewnętrzne ościeża
   bx('lacq', 8.32, 8.44, 1.5, 1.66, .43, .45); bx('lamp', 8.34, 8.42, 1.9, 2.1, .38, .45); bx('lamp', 5.5, 5.58, 1.9, 2.1, .38, .45); [4.7, 7.38, 9.2].forEach(p => bx('lamp', p, p + .08, 1.9, 2.1, 10.41, 10.48));
 }
 
@@ -203,7 +200,7 @@ function skins(pick, off) {
 }
 function reveals(m, off) {   // ościeża
   for (const w of WALLS) { const [d, , , b0, b1, op] = w; for (const o of op) { if (o.t === 'd') continue; let c0 = b0 - off, c1 = b1 + off; if (o.t !== 'hole') { if (w === WALLS[3]) c1 = b1 - .08; else c0 = b0 + .08; }
-    if (!o.corner) wb(w, m, o.a0, o.a0 + off, o.y0, o.y1, c0, c1); wb(w, m, o.a1 - off, o.a1, o.y0, o.y1, c0, c1); wb(w, m, o.a0, o.a1, o.y1 - off, o.y1, c0, c1); } }
+    wb(w, m, o.a0, o.a0 + off, o.y0, o.y1, c0, c1); wb(w, m, o.a1 - off, o.a1, o.y0, o.y1, c0, c1); wb(w, m, o.a0, o.a1, o.y1 - off, o.y1, c0, c1); } }
 }
 const BANDS = [];
 function buildInterior() {
@@ -230,12 +227,10 @@ function buildInterior() {
   WALLS.forEach(w => w[5].forEach(o => { if (o.y0 < .01 && o.t !== 'hole') wb(w, o.t === 'd' || o.t === 'slide' ? 'oak' : 'slab', o.a0, o.a1, -.015, .001, w[3], w[4]); }));
   layer('listwy', [12.7, 13]);
   for (const w of WALLS) { const [d, a0, a1, b0, b1, op] = w; for (const s of [-1, 1]) { const as = uniq([a0, a1, ...op.filter(o => o.y0 < .01).flatMap(o => [o.a0 - (o.t === 'd' ? .07 : 0), o.a1 + (o.t === 'd' ? .07 : 0)]), ...(d === 'p' ? [3.54, 3.66, 4.71, 4.83, 4.95, 6.76, 6.88, 7.14, 7.26, 9.01, 9.13, 9.25, 10.955, 11.075, 11.74, 11.86, 12.86, 12.98, 14.31] : [.9, 2.825, 2.945, 3.215, 3.335, 4.095, 4.215, 4.475, 4.595, 5.145, 5.265, 5.815, 5.935, 7.87, 7.99])]).filter(v => v >= a0 && v <= a1); for (let i = 0; i < as.length - 1; i++) { const a = (as[i] + as[i + 1]) / 2, b = s < 0 ? b0 - .05 : b1 + .05; if (op.some(o => o.y0 < .01 && a > o.a0 - .07 && a < o.a1 + .07)) continue; const R = d === 'p' ? roomAt(a, b) : roomAt(b, a); if (!R || bath(R)) continue; wb(w, 'lacq', as[i], as[i + 1], 0, .08, s < 0 ? b0 - .03 : b1 + .015, s < 0 ? b0 - .015 : b1 + .03); } } }
-  for (const w of WALLS) w[5].filter(o => o.t === 'w').forEach(o => { const bk = w === WALLS[3]; wb(w, 'lacq', o.a0 - .03, o.a1 + .03, o.y0 - .005, o.y0 + .025, bk ? w[3] - .06 : w[3] + .08, bk ? w[4] - .08 : w[4] + .06); });
+  for (const w of WALLS) w[5].filter(o => o.t === 'w').forEach(o => { if (o === O5 || o === O7) return wb(w, 'marble', o.a0 + .016, o.a1 - .016, .872, .905, w[3] + .08, w[4] + .022); const bk = w === WALLS[3]; wb(w, 'lacq', o.a0 - .03, o.a1 + .03, o.y0 - .005, o.y0 + .025, bk ? w[3] - .06 : w[3] + .08, bk ? w[4] - .08 : w[4] + .06); });
   layer('drzwiWew', [12.7, 13]);
   for (const w of WALLS) for (const o of w[5]) { if (o.t !== 'd') continue; const [d, , , b0, b1] = w, L0 = .045, C = .07; for (const c of [b0 - .03, b1 + .016]) { const vt = window.__glb ? o.y1 - L0 : o.y1 + .02; wb(w, 'lacq', o.a0 - C + L0, o.a0 + L0, 0, vt, c, c + .014); wb(w, 'lacq', o.a1 - L0, o.a1 + C - L0, 0, vt, c, c + .014); wb(w, 'lacq', o.a0 - C + L0, o.a1 + C - L0, o.y1 - L0, o.y1 + .025, c, c + .014); }
     wb(w, 'lacq', o.a0, o.a0 + L0, 0, o.y1, b0 - .016, b1 + .016); wb(w, 'lacq', o.a1 - L0, o.a1, 0, o.y1, b0 - .016, b1 + .016); wb(w, 'lacq', o.a0, o.a1, o.y1 - L0, o.y1, b0 - .016, b1 + .016); }
-  // spiżarnia: drzwi przesuwne na szynie; obudowa otworu
-  { const w = WALLS.find(w => w[5].some(o => o.t === 'slide')), o = w[5][0]; wb(w, 'veneer', o.a0, o.a0 + .02, 0, o.y1, 3.522, 3.678); wb(w, 'veneer', o.a1 - .02, o.a1, 0, o.y1, 3.522, 3.678); wb(w, 'veneer', o.a0, o.a1, o.y1 - .02, o.y1, 3.522, 3.678); bx('black', 3.485, 3.52, 2.15, 2.19, 1.2, 3.22); }
   // skrzydła: każde na własnym zawiasie, otwierają się przy podejściu
   let n = 0; for (const w of WALLS) for (const o of w[5]) { if (o.t !== 'd') continue; const [d, , , b0, b1] = w, h = o.hinge ? o.a1 - .047 : o.a0 + .047, f = o.side > 0 ? b1 + .012 : b0 - .012, u = o.hinge ? -1 : 1, lw = o.a1 - o.a0 - .094, L = layer('skrzydlo' + n++, [12.7, 13]);
     const X = (m, a, b, y0, y1, c, e, t) => { const A = [Math.min(u * a, u * b), Math.max(u * a, u * b)], B = [Math.min(-o.side * c, -o.side * e), Math.max(-o.side * c, -o.side * e)]; d === 'p' ? bx(m, ...A, y0, y1, ...B, t) : bx(m, ...B, y0, y1, ...A, t); };
@@ -243,8 +238,10 @@ function buildInterior() {
     if (o.vent !== 0 && (n === 1 || n === 4 || n >= 7)) for (let i = 0; i < 3; i++) X('black', lw / 2 - .16, lw / 2 + .16, .12 + i * .03, .13 + i * .03, -.002, .042);
     L.g.position.set(d === 'p' ? h : f, 0, d === 'p' ? -f : -h); const c = (o.a0 + o.a1) / 2, bm = (b0 + b1) / 2;
     DOORS.push({L, k: (d === 'p' ? 1 : -1) * u * o.side, c: d === 'p' ? [c, bm] : [bm, c], s: 0}); }
-  const SL = layer('przesuwne', [12.7, 13]); bx('veneer', 3.485, 3.518, .01, 2.15, 1.22, 2.23, {sw: 1}); bx('black', 3.478, 3.485, .9, 1.25, 1.3, 1.325); for (const q of [1.38, 2.07]) bx('black', 3.48, 3.486, 2.02, 2.2, q - .02, q + .02);
-  DOORS.push({L: SL, slide: -.98, c: [3.6, 1.725], s: 0});
+  // spiżarnia: drzwi łamane w licu zabudowy, wyglądają jak fronty szaf
+  { const W = .3835, A = layer('skrzydloSpA', [15, 15.4]); bx('kgreen', 3.5, 3.52, .085, 2.3, 1.4915, 1.873); pivot(A, 3.52, 0, 1.874);
+    const B = layer('skrzydloSpB', [15, 15.4]); bx('kgreen', 3.5, 3.52, .085, 2.3, 1.108, 1.4885); rod('brass', [3.468, .95, 1.15], [3.468, 1.45, 1.15], .008); for (const y of [1, 1.4]) rod('brass', [3.468, y, 1.15], [3.5, y, 1.15], .006); pivot(B, 3.52, 0, 1.49);
+    DOORS.push({L: A, L2: B, c: [3.6, 1.48], s: 0, fold: k => { const t = k * 1.42; A.g.rotation.y = -t; B.g.rotation.y = t; B.g.position.x = 3.52 - W * Math.sin(t); B.g.position.z = -1.874 + W * Math.cos(t); }}); }
   layer('sanit', [12.6, 13]);
   const wc = (p, q, r) => { const g = TR(p, 0, -q, 0, r, 0), k = (m, geo, t) => add(m, geo, g.clone().multiply(t)); k('ceramic', new RoundedBoxGeometry(.36, .32, .5, 3, .12), TR(0, .27, .27)); k('lacq', new RoundedBoxGeometry(.37, .035, .47, 3, .017), TR(0, .445, .29)); k('tile', uBox, TR(0, .55, -.0, 0, 0, 0, .6, 1.1, .16)); k('black', uBox, TR(0, 1, .083, 0, 0, 0, .22, .14, .01)); };
   // 1.9 – wanna pod oknem, umywalka, wc, pralka

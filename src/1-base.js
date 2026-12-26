@@ -184,7 +184,7 @@ function makeMaterials() {
   mat('car', null, '#5b6b78', .28, {metalness: .55}); mat('carG', null, '#0d1114', .06, {metalness: .3}); mat('rubber', null, '#1b1c1d', .9); mat('nb', 'paint', '#dcd8cf', 1); mat('nbR', null, '#7d5b4e', .95); mat('nbR2', null, '#5a5d61', .95);
   mat('glass', null, '#c8d8dc', .04, {transparent: true, opacity: .1, metalness: .1, depthWrite: false, side: 2}); mat('glassF', null, '#e8f0ee', .1, {transparent: true, opacity: .3, depthWrite: false, side: 2});
   mat('cave', 'paint', '#3b474b', .94); mat('felt', 'weave', '#3d4347', 1); mat('feltP', 'weave', '#2f6468', 1); mat('leather', 'weave', '#6b4a35', .7); mat('curtD', 'weave', '#3a3f45', 1, {side: 2}); mat('rugD', 'rug', '#54595d', 1);
-  mat('ledP', null, '#c9a0ff', .6, {emissive: '#a03cff', emissiveIntensity: 2.4}); mat('ledB', null, '#a0e4ff', .6, {emissive: '#1f9dff', emissiveIntensity: 2.2}); mat('dayl', null, '#ffffff', .6, {emissive: '#eaf4ff', emissiveIntensity: 1.6});
+  mat('glassM', null, '#eef3f2', .5, {transparent: true, opacity: .88, depthWrite: false, side: 2, emissive: '#dfe9ec', emissiveIntensity: .1}); mat('butA', null, '#7a3f12', .1); mat('butZ', null, '#1f3d2a', .1); mat('ledP', null, '#c9a0ff', .6, {emissive: '#a03cff', emissiveIntensity: 2.4}); mat('ledB', null, '#a0e4ff', .6, {emissive: '#1f9dff', emissiveIntensity: 2.2}); mat('dayl', null, '#ffffff', .6, {emissive: '#eaf4ff', emissiveIntensity: 1.6});
   for (const k of ['scr', 'tv']) mat(k, null, '#050607', .25, {emissive: '#ffffff', emissiveMap: T[k].map, emissiveIntensity: .95}); for (const k of ['tuft', 'tuftR', 'tuftW']) mat(k, k, '#ffffff', 1, {side: 2});
   ['#c8553d', '#e0a93b', '#2f7f79', '#33506b', '#d98fa0', '#efe6d4', '#7c9a5e', '#5b4a7d'].forEach((c, i) => mat('y' + i, 'weave', c, 1));
   mat('lamp', null, '#fff3dd', .6, {emissive: '#ffd59a', emissiveIntensity: .15}); mat('fire', null, '#3a1c10', .8, {emissive: '#ff5a10', emissiveIntensity: 1.1}); mat('screen', null, '#08090b', .12, {emissive: '#10161c', emissiveIntensity: .1});
@@ -254,8 +254,8 @@ function finalize() {
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));
       if (M[k].vertexColors) g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
       g.setIndex(b.i); g.computeBoundingSphere();
-      const me = new THREE.Mesh(g, M[k]); me.name = L.name + '_' + k; me.receiveShadow = true; me.castShadow = !L.noCast && !['glass', 'glassF', 'blade'].includes(k);
-      me.userData.ends = b.ends; me.matrixAutoUpdate = false; if (k === 'glass' || k === 'glassF') me.renderOrder = 5;
+      const me = new THREE.Mesh(g, M[k]); me.name = L.name + '_' + k; me.receiveShadow = true; me.castShadow = !L.noCast && !['glass', 'glassF', 'glassM', 'blade'].includes(k);
+      me.userData.ends = b.ends; me.matrixAutoUpdate = false; if (k.startsWith('glass')) me.renderOrder = 5;
       L.g.add(me); L.meshes.push(me); }
     delete L.b; L.g.visible = false; L.parent.add(L.g);
   }
