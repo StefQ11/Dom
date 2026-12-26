@@ -7,7 +7,6 @@ const O1 = O(1.53, 4.23, 0, 2.3, 'bal'), O2a = O(5.43, 6.63, .9, 2.3, 'w'), O4a 
 const O7 = O(.66, 1.56, .9, 2.3, 'w'), O2s = O(4.275, 6.075, 0, 2.3, 'f');
 const D = (a0, a1, hinge, side, h = 2.1) => ({a0, a1, y0: 0, y1: h, t: 'd', hinge, side});
 const HOLE = (a0, a1, h) => ({a0, a1, y0: 0, y1: h, t: 'hole'});
-const OSP = HOLE(1.1, 2.825, 2.65);   // otwór pod zabudowę: spiżarnia i lodówka
 const WALLS = [
   ['p', .21, 4.95, .21, .45, [O5]], ['p', 4.95, 9.01, .66, .9, [O6, DZ]], ['p', 9.01, 14.55, .21, .45, [O3a, O3b]],
   ['p', .21, 14.55, 9.96, 10.2, [O1, O2a, O4b, O2b]],
@@ -15,7 +14,7 @@ const WALLS = [
   ['q', .45, .9, 4.71, 4.95, []], ['q', .45, .9, 9.01, 9.25, []],
   // działowe 12 cm: nie niosą dachu, wiązary leżą na ścianach obwodowych
   ['q', .9, 9.96, 4.71, 4.83, [HOLE(4.215, 5.815, 2.65)]], ['q', .9, 9.96, 9.01, 9.13, [HOLE(4.595, 5.815, 2.65)]],
-  ['q', .45, 2.825, 3.54, 3.66, [OSP]], ['p', 3.54, 4.71, 2.825, 2.945, []],
+  ['q', .45, 1.1, 3.54, 3.66, []], ['p', 4.25, 4.71, 3.4, 3.52, []],
   ['q', .9, 4.215, 6.76, 6.88, [D(1.93, 2.83, 0, 1)]], ['p', 4.83, 6.76, 4.095, 4.215, []], ['p', 6.88, 9.01, 3.215, 3.335, [D(7.13, 8.13, 0, 1)]],
   ['p', 4.83, 9.01, 5.815, 5.935, [D(5.705, 6.605, 1, 1), D(8.01, 8.91, 1, -1)]], ['q', 5.935, 9.96, 7.14, 7.26, []], ['p', 7.26, 8.16, 8.1, 8.2, []],
   ['p', 9.13, 12.98, 4.475, 4.595, [D(10.14, 11.04, 1, -1)]],
@@ -26,8 +25,8 @@ const WALLS = [
 const KOM = [4.71, 5.05, 3.55, 4.05];   // mały komin 34 x 50 cm w ścianie między kuchnią a gospodarczym: spaliny, wentylacja gospodarczego, kratka kuchni
 const WLAZ = [7.92, 8.62, 3.5, 4.7];   // schody strychowe 70 x 120 między wiązarami
 const ROOMS = [   // nr, nazwa, m2 z projektu, prostokąty [p0,p1,q0,q1], farba, posadzka
-  ['1.3', 'Salon z kuchnią', '37,5', [[.45, 3.54, .45, 3.605], [3.54, 4.71, 2.945, 3.605], [.45, 4.71, 3.605, 9.96]], 'white', 'oak'],
-  ['1.4', 'Spiżarnia', '1,9', [[3.66, 4.71, .45, 2.825], [3.54, 3.66, 1.1, 2.825]], 'white', 'tileD'],
+  ['1.3', 'Salon z kuchnią', '36,8', [[.45, 3.54, .45, 3.605], [3.54, 4.71, 3.52, 3.605], [.45, 4.71, 3.605, 9.96]], 'white', 'oak'],
+  ['1.4', 'Spiżarnia', '2,5', [[3.66, 4.71, .45, 3.4], [3.54, 3.66, 1.1, 3.4], [3.54, 4.25, 3.4, 3.52]], 'white', 'tileD'],
   ['1.12', 'Pom. gospodarcze', '6,2', [[4.83, 6.76, .9, 4.095]], 'white', 'tileD'],
   ['1.1', 'Wiatrołap', '4,9', [[6.88, 9.01, .9, 3.215]], 'white', 'tileD'],
   ['1.2', 'Hall', '13,4', [[4.83, 9.01, 4.215, 5.815], [6.88, 9.01, 3.335, 4.215], [9.13, 12.86, 4.595, 5.815], [4.71, 4.83, 4.215, 5.815], [9.01, 9.13, 4.595, 5.815]], 'white', 'oak'],
@@ -226,7 +225,7 @@ function buildInterior() {
   layer('podlogi', [12.3, 12.8]); ROOMS.forEach(r => r[3].forEach(a => bx(r[5], a[0], a[1], -.015, 0, a[2], a[3], {sw: r[5] === 'oak' && r[0] !== '1.2' ? 1 : 0})));
   WALLS.forEach(w => w[5].forEach(o => { if (o.y0 < .01 && o.t !== 'hole') wb(w, o.t === 'd' || o.t === 'slide' ? 'oak' : 'slab', o.a0, o.a1, -.015, .001, w[3], w[4]); }));
   layer('listwy', [12.7, 13]);
-  for (const w of WALLS) { const [d, a0, a1, b0, b1, op] = w; for (const s of [-1, 1]) { const as = uniq([a0, a1, ...op.filter(o => o.y0 < .01).flatMap(o => [o.a0 - (o.t === 'd' ? .07 : 0), o.a1 + (o.t === 'd' ? .07 : 0)]), ...(d === 'p' ? [3.54, 3.66, 4.71, 4.83, 4.95, 6.76, 6.88, 7.14, 7.26, 9.01, 9.13, 9.25, 10.955, 11.075, 11.74, 11.86, 12.86, 12.98, 14.31] : [.9, 2.825, 2.945, 3.215, 3.335, 4.095, 4.215, 4.475, 4.595, 5.145, 5.265, 5.815, 5.935, 7.87, 7.99])]).filter(v => v >= a0 && v <= a1); for (let i = 0; i < as.length - 1; i++) { const a = (as[i] + as[i + 1]) / 2, b = s < 0 ? b0 - .05 : b1 + .05; if (op.some(o => o.y0 < .01 && a > o.a0 - .07 && a < o.a1 + .07)) continue; const R = d === 'p' ? roomAt(a, b) : roomAt(b, a); if (!R || bath(R)) continue; wb(w, 'lacq', as[i], as[i + 1], 0, .08, s < 0 ? b0 - .03 : b1 + .015, s < 0 ? b0 - .015 : b1 + .03); } } }
+  for (const w of WALLS) { const [d, a0, a1, b0, b1, op] = w; for (const s of [-1, 1]) { const as = uniq([a0, a1, ...op.filter(o => o.y0 < .01).flatMap(o => [o.a0 - (o.t === 'd' ? .07 : 0), o.a1 + (o.t === 'd' ? .07 : 0)]), ...(d === 'p' ? [3.54, 3.66, 4.71, 4.83, 4.95, 6.76, 6.88, 7.14, 7.26, 9.01, 9.13, 9.25, 10.955, 11.075, 11.74, 11.86, 12.86, 12.98, 14.31] : [.9, 3.215, 3.335, 3.4, 3.52, 4.095, 4.215, 4.475, 4.595, 5.145, 5.265, 5.815, 5.935, 7.87, 7.99])]).filter(v => v >= a0 && v <= a1); for (let i = 0; i < as.length - 1; i++) { const a = (as[i] + as[i + 1]) / 2, b = s < 0 ? b0 - .05 : b1 + .05; if (op.some(o => o.y0 < .01 && a > o.a0 - .07 && a < o.a1 + .07)) continue; const R = d === 'p' ? roomAt(a, b) : roomAt(b, a); if (!R || bath(R)) continue; wb(w, 'lacq', as[i], as[i + 1], 0, .08, s < 0 ? b0 - .03 : b1 + .015, s < 0 ? b0 - .015 : b1 + .03); } } }
   for (const w of WALLS) w[5].filter(o => o.t === 'w').forEach(o => { if (o === O5 || o === O7) return wb(w, 'marble', o.a0 + .016, o.a1 - .016, .872, .905, w[3] + .08, w[4] + .022); const bk = w === WALLS[3]; wb(w, 'lacq', o.a0 - .03, o.a1 + .03, o.y0 - .005, o.y0 + .025, bk ? w[3] - .06 : w[3] + .08, bk ? w[4] - .08 : w[4] + .06); });
   layer('drzwiWew', [12.7, 13]);
   for (const w of WALLS) for (const o of w[5]) { if (o.t !== 'd') continue; const [d, , , b0, b1] = w, L0 = .045, C = .07; for (const c of [b0 - .03, b1 + .016]) { const vt = window.__glb ? o.y1 - L0 : o.y1 + .02; wb(w, 'lacq', o.a0 - C + L0, o.a0 + L0, 0, vt, c, c + .014); wb(w, 'lacq', o.a1 - L0, o.a1 + C - L0, 0, vt, c, c + .014); wb(w, 'lacq', o.a0 - C + L0, o.a1 + C - L0, o.y1 - L0, o.y1 + .025, c, c + .014); }
@@ -239,9 +238,9 @@ function buildInterior() {
     L.g.position.set(d === 'p' ? h : f, 0, d === 'p' ? -f : -h); const c = (o.a0 + o.a1) / 2, bm = (b0 + b1) / 2;
     DOORS.push({L, k: (d === 'p' ? 1 : -1) * u * o.side, c: d === 'p' ? [c, bm] : [bm, c], s: 0}); }
   // spiżarnia: drzwi łamane w licu zabudowy, wyglądają jak fronty szaf
-  { const W = .3835, A = layer('skrzydloSpA', [15, 15.4]); bx('kgreen', 3.5, 3.52, .085, 2.3, 1.4915, 1.873); pivot(A, 3.52, 0, 1.874);
-    const B = layer('skrzydloSpB', [15, 15.4]); bx('kgreen', 3.5, 3.52, .085, 2.3, 1.108, 1.4885); rod('brass', [3.468, .95, 1.15], [3.468, 1.45, 1.15], .008); for (const y of [1, 1.4]) rod('brass', [3.468, y, 1.15], [3.5, y, 1.15], .006); pivot(B, 3.52, 0, 1.49);
-    DOORS.push({L: A, L2: B, c: [3.6, 1.48], s: 0, fold: k => { const t = k * 1.42; A.g.rotation.y = -t; B.g.rotation.y = t; B.g.position.x = 3.52 - W * Math.sin(t); B.g.position.z = -1.874 + W * Math.cos(t); }}); }
+  { const W = .4015, A = layer('skrzydloSpA', [15, 15.4]); bx('kgreen', 3.5, 3.52, .085, 2.3, 1.738, 2.1375); pivot(A, 3.52, 0, 1.737);
+    const B = layer('skrzydloSpB', [15, 15.4]); bx('kgreen', 3.5, 3.52, .085, 2.3, 2.1405, 2.54); rod('brass', [3.468, .95, 2.49], [3.468, 1.45, 2.49], .008); for (const y of [1, 1.4]) rod('brass', [3.468, y, 2.49], [3.5, y, 2.49], .006); pivot(B, 3.52, 0, 2.1385);
+    DOORS.push({L: A, L2: B, c: [3.6, 2.2], s: 0, fold: k => { const t = k * 1.42; A.g.rotation.y = t; B.g.rotation.y = -t; B.g.position.x = 3.52 - W * Math.sin(t); B.g.position.z = -1.737 - W * Math.cos(t); }}); }
   layer('sanit', [12.6, 13]);
   const wc = (p, q, r) => { const g = TR(p, 0, -q, 0, r, 0), k = (m, geo, t) => add(m, geo, g.clone().multiply(t)); k('ceramic', new RoundedBoxGeometry(.36, .32, .5, 3, .12), TR(0, .27, .27)); k('lacq', new RoundedBoxGeometry(.37, .035, .47, 3, .017), TR(0, .445, .29)); k('tile', uBox, TR(0, .55, -.0, 0, 0, 0, .6, 1.1, .16)); k('black', uBox, TR(0, 1, .083, 0, 0, 0, .22, .14, .01)); };
   // 1.9 – wanna pod oknem, umywalka, wc, pralka
