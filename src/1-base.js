@@ -249,6 +249,7 @@ function refine(b, max) {          // gęstsza siatka, żeby światło miało gd
 }
 function finalize() {
   for (const L of layers) {
+    if (!L.b) continue;
     L.meshes = [];
     L.bake = bakeSet(L.name); for (const k in L.b) { const b = L.b[k], g = new THREE.BufferGeometry(); if (L.bake && !noBake(k)) refine(b, ['farba', 'podlogi', 'sufit', 'chudziak'].includes(L.name) ? .22 : L.bake === 'R' ? .62 : .3);
       g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2));

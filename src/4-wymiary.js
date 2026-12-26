@@ -30,7 +30,7 @@ const opMid = o => (o.a0 + o.a1) / 2;
 let dimC = null, dimX = null, dimRoom = null;
 function dims() {
   if (!dimC) { dimC = $('dm'); dimX = dimC.getContext('2d'); }
-  const vent = st.vent && st.cut >= 3 && st.cut < 4, show = (dimS.on || MEAS.on || vent) && st.mode !== 'tour'; dimC.hidden = !show; if (!show) return;
+  const vent = st.vent && st.cut >= 3 && st.cut < 4, sch = st.sch, show = (dimS.on || MEAS.on || vent || sch) && st.mode !== 'tour'; dimC.hidden = !show; if (!show) return;
   const W = innerWidth, Hh = VH, R = Math.min(2, devicePixelRatio), X = dimX, small = W < 760; if (dimC.width !== Math.round(W * R) || dimC.height !== Math.round(Hh * R)) { dimC.width = Math.round(W * R); dimC.height = Math.round(Hh * R); dimC.style.width = W + 'px'; dimC.style.height = Hh + 'px'; }
   X.setTransform(R, 0, 0, R, 0, 0); X.clearRect(0, 0, W, Hh); cam.updateMatrixWorld(); const V = cam.matrixWorldInverse, P = cam.projectionMatrix.elements, cx = cam.position.x, cy = cam.position.y, cd = -cam.position.z, t = st.t;
   const vw = (x, y, d) => new THREE.Vector3(x, y, -d).applyMatrix4(V), sc = v => [(v.x * P[0] / -v.z * .5 + .5) * W, (.5 - v.y * P[5] / -v.z * .5) * Hh], top = $('top').offsetHeight + 4, busy = [], lines = [], tags = []; let red = 0; dimS.n = 0; { for (const e of ['bar', 'joy']) { const b = $(e).getBoundingClientRect(); if (b.width && b.top < Hh) busy.push([b.left, b.top - 4, b.right, b.bottom]); } }
@@ -49,7 +49,8 @@ function dims() {
   // pomiary użytkownika
   const dots = []; for (const [a, b] of MEAS.on ? MEAS.list : []) { const dh = Math.hypot(a[0] - b[0], a[2] - b[2]), dv = Math.abs(a[1] - b[1]), sa = point(...a), sb = point(...b); if (sa) dots.push(sa); if (sb) dots.push(sb); red = 1; dim(a, b, measTxt(a, b), {min: 0, force: 1, sub: dh > .05 && dv > .05 ? `poziomo ${mm(dh)}, w pionie ${mm(dv)}` : 0}); red = 0; } if (MEAS.cur) { const s = point(...MEAS.cur); if (s) dots.push(s); }
   if (vent) { for (const [nm, p, q, f, on] of [...VENT].sort((a, b) => b[3] - a[3])) { const s = point(HX + p, HY + 3.1, HD + q); if (s) { red = on ? 1 : 2; for (const e of [0, 24, -24]) if (tag(s[0], s[1] + e, [`${nm} ${f}`])) break; } } red = 0; for (const [nm, p, q] of VENTX) { const s = point(HX + p, HY + 3.4, HD + q); if (s) { const c = small ? nm.split(':')[0] : nm; for (const e of [0, -26, 26, -52]) if (tag(clamp(s[0], 60, W - 60), s[1] + e, [c])) break; } } }
-  if (!dimS.on || vent) {} else if (inside) {
+  const far = small && Math.hypot(cam.position.x - orbit.target.x, cam.position.y - orbit.target.y, cam.position.z - orbit.target.z) > 24; if (sch && !(far && sch !== 'po')) for (const [p, y, q, rows] of schTags(sch)) { const s = point(HX + p, HY + y, HD + q); if (s) for (const e of sch === 'po' ? [0] : [-17, 17]) if (tag(s[0], s[1] + e, rows)) break; }
+  if (!dimS.on || vent || sch) {} else if (inside) {
     const parts = t > 9.5, r = parts ? roomAt(cp, cq) : null; if (r) dimRoom = r[0]; const id = parts ? dimRoom || '1.2' : 'raw', y = 2.44, near = (o, w) => { const a = opMid(o), m = (w[3] + w[4]) / 2, e = (w[4] - w[3]) / 2 + .3; return [-1, 1].some(s => { const pq = w[0] === 'p' ? [a, m + s * e] : [m + s * e, a]; return parts ? roomAt(...pq)?.[0] === id : true; }); };
     let hi = null, hb = 0; const f = cam.getWorldDirection(new THREE.Vector3());
     for (const [d, a0, a1, b, s] of EDGES[id]) { const i = .04 * s, A = d === 'p' ? H(a0, y, b + i) : H(b + i, y, a0), B = d === 'p' ? H(a1, y, b + i) : H(b + i, y, a1); dim(A, B, mm(a1 - a0)); for (const e of [A, B]) { const u = e[0] - cx, v = e[2] - cd, l = Math.hypot(u, v), c = (u * f.x - v * f.z) / l; if (l > 1 && c > hb) { hb = c; hi = e; } } }
