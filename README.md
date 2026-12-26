@@ -9,6 +9,7 @@ Spacer po domu, suwak budowy, przekroje, miarka, warianty wnęki i rendery. To z
 | `index.html` | gotowa strona (powstaje z `src/`) |
 | `swiatlo.json` | policzone światło wnętrz |
 | `img/` | rendery do galerii i pomysłów |
+| `functions/` | blokada strony hasłem (Cloudflare Pages) |
 | `src/` | kod źródłowy modelu |
 | `gal.json` | lista zdjęć w galerii |
 | `build.py` | składa `src/` w `index.html` |
@@ -30,9 +31,11 @@ Edytuj pliki w `src/`, potem uruchom `python3 build.py`.
 
 GitHub Pages na zwykłym koncie nie da strony prywatnej: z darmowego konta działa tylko z publicznego repozytorium, a z płatnego (Pro) strona i tak jest widoczna dla każdego, kto zna adres.
 
-Prywatnie da się tak: repozytorium na GitHubie zostaje prywatne, a stronę wystawia Cloudflare i wpuszcza tylko wybrane adresy e-mail.
+Prywatnie da się tak: repozytorium na GitHubie zostaje prywatne, stronę wystawia Cloudflare Pages, a plik `functions/_middleware.js` pyta o hasło, zanim pokaże cokolwiek. Bez ustawionego hasła strona jest zablokowana.
 
-1. W panelu Cloudflare utwórz projekt Pages i połącz go z tym repozytorium.
+1. W panelu Cloudflare: Workers & Pages, nowy projekt **Pages** (nie Worker), połączenie z tym repozytorium.
 2. Framework: brak. Polecenie budowania: puste. Katalog wyjściowy: `/`.
-3. Włącz Cloudflare Access dla **całej domeny** projektu (adres główny `*.pages.dev` i podglądy), z regułą: tylko podane adresy e-mail.
-4. Sprawdź w oknie incognito, czy strona pyta o logowanie, zanim komuś wyślesz link.
+3. Dodaj zmienną środowiskową `HASLO` z hasłem do strony i zapisz ją jako zaszyfrowaną (Secret).
+4. Po wdrożeniu otwórz adres. Nazwa użytkownika może być dowolna, liczy się hasło.
+
+Zmiana hasła wymaga ponownego wdrożenia. Hasła nie zapisuj w repozytorium.
