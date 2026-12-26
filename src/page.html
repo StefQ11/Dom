@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8">
+<title>Dom Azory w Stanowicach</title>
+<meta name="claude:search" content="Interaktywny model 3D domu Azory na działce przy ul. Tulipanów w Stanowicach. Można chodzić po domu i ogrodzie, przesuwać suwak budowy od pustej działki do wprowadzki, przełączać stan surowy i umeblowany oraz porę dnia. Zawiera plan działki i fotorealistyczne rendery. Wirtualny spacer, wizualizacja domu.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#23272b);--ink:light-dark(#23282d,#f2f0ea);--mut:light-dark(#5d646a,#b3b8bc);--ln:light-dark(#dcd9d1,#3d4349);--ac:light-dark(#b0432b,#ee8a6e);--on:light-dark(#2f353a,#f2f0ea);--ont:light-dark(#fff,#23272b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;overflow:hidden;background:#8fa6bd;color:var(--ink);font:500 15px/1.4 Barlow,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:9px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:var(--on);color:var(--ont);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#gl{position:fixed;inset:0}#gl canvas{display:block;touch-action:none}
+#dm{position:fixed;left:0;top:0;pointer-events:none;z-index:1}
+#ld{position:fixed;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:var(--bg);padding:24px;z-index:9}
+#ld h1{font:600 34px/1.05 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}#ld p{margin:0;font-size:17px;color:var(--mut)}
+#top{position:fixed;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding:10px;pointer-events:none;z-index:3}#top>*{pointer-events:auto}
+body:not(.ok) :is(#top,#bar,#joy){visibility:hidden}
+@media(max-width:480px){#top button{padding:0 9px;font-size:14px}#pCut{top:auto;bottom:8px;max-height:46dvh}}
+</style>
+<div id="gl"></div><canvas id="dm" hidden></canvas>
+<div id="ld"><h1>Dom Azory w Stanowicach</h1><p id="lm">Wczytuję model…</p></div>
+<div id="top"><button id="dimB" aria-pressed="false">Wymiary</button><button id="measB" aria-pressed="false">Miarka</button><button data-o="pViews" aria-pressed="false">Miejsca</button><button data-o="pCut" aria-pressed="false">Warstwy</button><button data-o="pPlan" aria-pressed="false">Plan</button><button data-o="pIdea" aria-pressed="false">Pomysły</button><button data-o="pGal" aria-pressed="false">Rendery</button><button data-o="pSet" aria-pressed="false">Światło</button></div>
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:3}
+#bar h2{font:600 21px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0}#sf{margin:2px 0 0;color:var(--mut);font-size:14px;line-height:1.35;min-height:2.7em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:32px;margin:0;background:none;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--k,0%),var(--ln) 0)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ac) var(--k,0%),var(--ln) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--ac);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ac)}
+input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--ac);border:4px solid var(--bg);box-shadow:0 0 0 1px var(--ac)}
+@media(min-width:860px){#bar{left:50%;right:auto;bottom:16px;width:820px;translate:-50% 0;border-radius:14px;grid-template-columns:1fr 1fr;column-gap:18px}#bar .full{grid-column:1/-1}#sf{min-height:0}}
+#joy{position:fixed;left:16px;bottom:calc(var(--bh,220px) + 16px);width:112px;height:112px;border-radius:50%;background:rgb(20 24 28/.32);border:2px solid rgb(255 255 255/.75);touch-action:none;z-index:3;display:grid;place-items:center}#kn{width:46px;height:46px;border-radius:50%;background:#fff}
+@media(pointer:fine){#joy{display:none}}
+</style>
+<style>
+#fd{position:fixed;inset:0;background:#111;opacity:0;pointer-events:none;z-index:2}
+#cap{position:fixed;left:22px;bottom:92px;max-width:min(560px,calc(100vw - 44px));z-index:4;color:#fff;opacity:0;translate:0 10px;transition:opacity .5s,translate .5s;pointer-events:none;text-shadow:0 1px 14px rgb(0 0 0/.65)}#cap.on{opacity:1;translate:0}
+#cap b{display:block;font:600 clamp(32px,6vw,52px)/1.05 "Barlow Semi Condensed",Barlow,sans-serif}#cap span{font-size:18px}
+#tb1{display:none;position:fixed;left:0;right:0;bottom:0;z-index:4;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px));gap:8px;justify-content:center;background:linear-gradient(transparent,rgb(0 0 0/.45))}#tb1 button{background:rgb(20 24 28/.6);color:#fff;border-color:rgb(255 255 255/.35);padding:0 12px}
+#pbw{display:none;position:fixed;left:0;right:0;top:0;height:4px;background:rgb(255 255 255/.25);z-index:4}#pb{height:100%;width:0;background:#fff}
+.show #tb1{display:flex}.show #pbw{display:block}.show :is(#top,#bar,#joy,.pn){display:none!important}
+@media(max-width:480px){#tb1{gap:6px;padding-inline:8px}#tb1 button{font-size:14px;padding:0 10px}#tf{display:none}}
+</style>
+<div id="fd"></div><div id="cap" aria-live="polite"><b></b><span></span></div><div id="pbw"><div id="pb"></div></div>
+<div id="tb1"><button id="tb">Wstecz</button><button id="tp">Pauza</button><button id="tn">Dalej</button><button id="tf">Pełny ekran</button><button id="tx">Zakończ</button></div>
+<div id="toast" role="status"></div><div id="mH" hidden><p id="mT" aria-live="polite"></p><button id="mU">Cofnij</button><button id="mC">Wyczyść</button><button id="mX">Gotowe</button></div>
+<div id="joy" hidden aria-label="Chodzenie"><div id="kn"></div></div>
+<div id="bar">
+<div class="full"><h2 id="sn"></h2><p id="sf"></p></div>
+<input class="full" id="tl" type="range" min="0" max="17" step="0.01" value="17" aria-label="Etap budowy">
+<div class="row"><button id="raw">Stan surowy</button><button id="fur">Umeblowany</button></div>
+<div class="row"><button id="play">Pokaż budowę</button><button id="tour">Prezentacja domu</button></div>
+</div>
+<style>
+.pn{position:fixed;top:64px;right:10px;width:min(420px,calc(100vw - 20px));max-height:calc(100dvh - 84px);overflow:auto;background:var(--bg);border-radius:14px;padding:16px;z-index:5}
+.pn h3{font:600 20px/1.1 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 10px}.pn p{margin:8px 0 0;font-size:14px;color:var(--mut)}
+.cl{position:absolute;right:8px;top:6px;border:0;background:none;color:var(--mut)}
+#views{display:grid;grid-template-columns:1fr 1fr;gap:8px}#views button{padding:0 8px;font-size:14px}
+#pSet label{display:flex;justify-content:space-between;margin-top:4px}#pSet .row{margin-top:6px}
+#map{width:100%;max-height:min(64dvh,560px);display:block;cursor:pointer;border-radius:8px}
+#map text{font:600 .82px Barlow,sans-serif;text-anchor:middle;fill:#23282d}#map .rt{display:none;font-size:.62px}#map.z .rt{display:block}#map.z .dt{display:none}#map.z .dm{display:none}.md{fill:#0a6ebd;stroke:#fff;stroke-width:.06}.ml{stroke:#0a6ebd}.mb{fill:#0a6ebd}#map .dt{font-size:1.15px;fill:#23282d}
+.g0{fill:#cfd6bd}.rd{fill:#8d9094}.pl{fill:#a9bd84;stroke:#383d42;stroke-width:.16}.hd{fill:#a7a6a2}.tr{fill:#d8d3c8}.wt{fill:#6b7278}.hw{fill:#383d42}.rm{fill:#fbfaf7}.dm{stroke:#b0432b;stroke-width:.1}.gt{stroke:#b0432b;stroke-width:.5}.nn{fill:#23282d}#dot circle{fill:#b0432b}.cone{fill:#b0432b;opacity:.45}
+.idea{margin:0 0 26px}.idea h4{font:600 18px/1.2 "Barlow Semi Condensed",Barlow,sans-serif;margin:0 0 8px}.idea p{margin:8px 0 0;color:var(--ink);font-size:15px}.idea p.uw{color:var(--mut);font-size:14px}.idea button{margin-top:10px;width:100%}.cmp b{position:absolute;bottom:8px;padding:2px 9px;border-radius:6px;background:rgb(20 24 28/.72);color:#fff;font-size:13px;font-weight:600}.cmp b.l{left:8px}.cmp b.r{right:8px}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:calc(var(--bh,220px) + 14px);z-index:4;background:rgb(20 24 28/.84);color:#fff;padding:10px 16px;border-radius:10px;font-size:15px;text-align:center;width:max-content;max-width:calc(100vw - 150px);opacity:0;transition:opacity .25s;pointer-events:none}#toast.on{opacity:1}@media(min-width:860px){#toast{bottom:auto;top:70px}}.show #toast,body:has(#mH:not([hidden])) #toast{display:none}
+#mH{position:fixed;left:50%;translate:-50% 0;bottom:calc(var(--bh,220px) + 14px);z-index:4;width:min(380px,calc(100vw - 20px));background:var(--bg);border-radius:12px;padding:10px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}#mH p{grid-column:1/-1;margin:0;text-align:center;font-weight:600}#mH button{padding:0 6px}#mH button:disabled{opacity:.45}body:has(#mH:not([hidden])) #joy{bottom:calc(var(--bh,220px) + 128px)}@media(min-width:860px){#mH{bottom:auto;top:66px}body:has(#mH:not([hidden])) #joy{bottom:16px}}.show #mH{display:none}
+#pGal,#pIdea{width:min(900px,calc(100vw - 20px))}.sh{margin:0 0 20px}.sh figcaption{margin-top:6px;font-size:15px}.sh img{width:100%;display:block;border-radius:8px}
+.cmp{position:relative;overflow:hidden;border-radius:8px;touch-action:pan-y;cursor:ew-resize}.cmp img{border-radius:0;width:100%;display:block}.cmp img+img{position:absolute;inset:0;clip-path:inset(0 0 0 var(--p,50%))}.cmp i{position:absolute;top:0;bottom:0;left:var(--p,50%);width:4px;margin-left:-2px;background:#fff}.cmp i::after{content:"";position:absolute;top:50%;left:50%;width:34px;height:34px;translate:-50% -50%;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0003}
+</style>
+<section class="pn" id="pViews" hidden><button class="cl" data-x>Zamknij</button><h3>Gdzie stanąć</h3><div id="views"></div><p>W domu: przeciągnij, żeby się rozejrzeć, stuknij w podłogę, żeby tam podejść. Na komputerze także WASD i strzałki.</p></section>
+<section class="pn" id="pCut" hidden><button class="cl" data-x>Zamknij</button><h3>Zdejmij warstwy od góry</h3><p style="margin:0;color:var(--ink);font-size:17px;font-weight:600" id="cn" aria-live="polite">Cały dom</p><input id="ct" type="range" min="0" max="8" step="0.05" value="0" aria-label="Zdejmowanie warstw od góry"><div class="row"><button id="cpers">Pod kątem</button><button id="ctop">Prosto z góry</button></div><button id="cvent" style="width:100%;margin-top:8px">Wentylacja i klimatyzacja</button><button id="creset" style="width:100%;margin-top:8px">Złóż dom z powrotem</button><p>Najpierw znika dach, warstwa po warstwie, potem przekrój schodzi w dół przez ściany. Ciemne: bloczek, szare: ścianki działowe, żółte: styropian. Na schemacie wentylacji niebieskie to nawiew, czerwone wyciąg, liczby w m³/h z projektu. Działa na każdym etapie budowy.</p></section>
+<section class="pn" id="pPlan" hidden><button class="cl" data-x>Zamknij</button><h3>Plan działki 494/1255</h3><div class="row" style="margin-bottom:8px"><button id="mz">Dom</button><button id="mp">Cała działka</button></div><button id="measP" aria-pressed="false" style="width:100%;margin-bottom:8px">Miarka na planie</button><svg id="map" viewBox="-2 -1.6 29.6 38" role="img" aria-label="Plan działki z domem, stuknij aby tam stanąć"></svg><p id="pmT" aria-live="polite">Stuknij w dowolne miejsce, żeby tam stanąć.</p></section>
+<section class="pn" id="pSet" hidden><button class="cl" data-x>Zamknij</button><h3>Światło i wersja domu</h3><label for="hr"><span>Godzina, 21 czerwca</span><b id="ht">11:00</b></label><input id="hr" type="range" min="4.5" max="23" step="0.25" value="11" style="--k:50%"><p>Słońce liczę dla położenia Twojej działki, więc widać, kiedy świeci na taras i do salonu.</p><h3 style="margin-top:18px">Elewacja i dach</h3><div class="row"><button id="vm">Tynk, dach 30°</button><button id="vp">Klinkier, dach 25°</button></div><p>Pierwsza wersja to Twoje ustalenia. Druga pokazuje, jak dom wyglądałby z klinkierem i dachem z projektu.</p></section>
+<section class="pn" id="pIdea" hidden><button class="cl" data-x>Zamknij</button><h3>Co zrobić z wnęką</h3><p style="margin:0 0 16px">Komin jest teraz mały i stoi po stronie gospodarczego, więc wnęka ma 117 × 126 cm. Zostaje w niej kratka kuchni, więc wysoka zabudowa musi mieć otwory u góry. Przesuń suwak na zdjęciu albo włącz wariant w modelu. Naraz działa jeden.</p><div id="ideas"></div></section>
+<section class="pn" id="pGal" hidden><button class="cl" data-x>Zamknij</button><h3>Rendery</h3><div id="gal"></div></section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>{
+const G=/*GAL*/[]/*END*/;
+if(!G.length)document.querySelector('[data-o=pGal]').hidden=true;
+document.getElementById('gal').innerHTML=G.map(([t,a,b])=>b?`<figure class="sh"><div class="cmp"><img loading="lazy" src="img/${a}.jpg" alt="${t}, stan surowy"><img loading="lazy" src="img/${b}.jpg" alt="${t}, gotowe"><i></i></div><figcaption>${t}: przesuń suwak, z lewej stan surowy</figcaption></figure>`:`<figure class="sh"><img loading="lazy" src="img/${a}.jpg" alt="${t}"><figcaption>${t}</figcaption></figure>`).join('');
+const ID=[
+[4,'Piekarnik na wysokości oczu i witryna','Słupek z piekarnikiem i mikrofalą, szuflady, podświetlona witryna i garaż na robota. Pod płytą robi się wtedy miejsce na szuflady. Za słupkiem zostaje ok. 65 cm, o które można wydłużyć spiżarnię.','Najwygodniejsze do gotowania. Potrzebny osobny obwód na piekarnik.'],
+[8,'Przeszklona spiżarnia','Drugie, widoczne miejsce na zapasy i szkło za stalową ścianką ze szkłem. Najwięcej miejsca do przechowywania i mocny akcent przy jadalni.','Trzeba w niej utrzymać porządek, bo wszystko widać.'],
+[7,'Loża z biblioteczką','Głębokie siedzisko na całą wnękę, książki i lampka. Dodatkowe miejsca przy stole i kącik do czytania.','Szuflady pod siedziskiem dają trochę miejsca, ale to wariant dla wygody, nie dla kuchni.'],
+[9,'Szafa techniczna','Za drewnianymi lamelami: szafa na router, serwer i rejestrator, odkurzacz, mop, robot i pościel. Środek domu to dobre miejsce na sieć.','Doprowadź tu światłowód i kable z całego domu oraz kratkę, żeby sprzęt się nie grzał.'],
+[6,'Zielona ściana z ziołami','Rośliny z doświetleniem, zioła pod ręką z kuchni i szafka na całą szerokość.','Najwięcej pracy na co dzień. Przyda się dopływ wody albo automatyczne podlewanie.']];
+document.getElementById('ideas').innerHTML=ID.map(([n,t,p,u],i)=>`<article class="idea"><h4>${i+1}. ${t}</h4><div class="cmp"><img loading="lazy" src="img/p0.jpg" alt="Przed: ${t}"><img loading="lazy" src="img/p${n}b.jpg" alt="Po: ${t}"><i></i><b class="l">Przed</b><b class="r">Po</b></div><p>${p}</p><p class="uw">${u}</p><button data-idea="${n}" aria-pressed="false">Pokaż w modelu</button></article>`).join('');
+for(const c of document.querySelectorAll('.cmp')){const m=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--p',Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100))+'%')};c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);m(e)});c.addEventListener('pointermove',e=>c.hasPointerCapture(e.pointerId)&&m(e));c.querySelectorAll('img').forEach(i=>i.draggable=false)}
+const b=document.getElementById('bar');new ResizeObserver(()=>document.body.style.setProperty('--bh',b.offsetHeight+'px')).observe(b);
+const h=document.getElementById('hr');h.addEventListener('input',()=>h.style.setProperty('--k',(h.value-4.5)/18.5*100+'%'));h.style.setProperty('--k','35%');
+}</script>
+<script type="module">
+/*APP*/
+</script>
+</body></html>

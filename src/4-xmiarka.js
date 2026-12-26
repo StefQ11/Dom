@@ -1,0 +1,28 @@
+/* ---------- miarka: dwa punkty w modelu albo na planie ---------- */
+const MEAS = {on: false, list: [], cur: null, drag: null, n: 0};
+let mCorners = null;
+function measCorners() {   // narożniki, do których punkt się dociąga
+  if (mCorners) return mCorners; const c = [], P = (p, y, q) => c.push([HX + p, HY + y, HD + q]);
+  for (const r of ROOMS) for (const a of r[3]) for (const p of [a[0], a[1]]) for (const q of [a[2], a[3]]) for (const y of [0, H]) P(p, y, q);
+  for (const w of WALLS) for (const o of w[5]) for (const a of [o.a0, o.a1]) for (const y of [o.y0, o.y1]) for (const b of [w[3], w[4]]) w[0] === 'p' ? P(a, y, b) : P(b, y, a);
+  for (const p of [0, LEN]) for (const q of [0, DEP]) for (const y of [-HY, 0, 2.65]) P(p, y, q); for (const [x, d] of PLOT) c.push([x, 0, d]); return mCorners = c; }
+const measScr = (x, y, d) => { const v = new THREE.Vector3(x, y, -d).project(cam); return v.z > 1 ? null : [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * VH]; };
+function measPick(px, py) {
+  const r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2(px / innerWidth * 2 - 1, 1 - py / VH * 2), cam); const skip = /^(leaf|thuja|hydr|lav|blade|bloom|meshF)/, ms = []; for (const L of layers) if (L.g.visible && L.name !== 'zdzbla') for (const m of L.meshes) if (!skip.test(m.material.name)) ms.push(m); if (caps) ms.push(...caps.children);
+  const top = indoor.uCut.value, h = r.intersectObjects(ms, false).find(h => { const p = h.point.x - HX, q = -h.point.z - HD; return !(h.point.y > top + .002 && p > -1 && p < 15.8 && q > -1 && q < 11.4); }); if (!h) return null;
+  const w = [h.point.x, h.point.y, -h.point.z]; let best = null, bd = 18; for (const c of measCorners()) { if (Math.hypot(c[0] - w[0], c[1] - w[1], c[2] - w[2]) > .4) continue; const s = measScr(...c); if (!s) continue; const l = Math.hypot(s[0] - px, s[1] - py); if (l < bd) { bd = l; best = c; } } return best ? [...best] : w; }
+const measLen = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const measTxt = (a, b) => { const l = measLen(a, b); return l < 1 ? Math.round(l * 100) + ' cm' : l.toFixed(2).replace('.', ',') + ' m'; };
+function measAdd(p) { if (!p) return measUI('Tu nie ma czego zmierzyć, stuknij w model'); if (MEAS.cur) { MEAS.list.push([MEAS.cur, p]); MEAS.cur = null; if (MEAS.list.length > 8) MEAS.list.shift(); } else MEAS.cur = p; measUI(); touch(); }
+function measUI(msg) { $('mT').textContent = msg || (MEAS.cur ? 'Teraz drugi punkt' : MEAS.list.length ? `Ostatni pomiar: ${measTxt(...MEAS.list[MEAS.list.length - 1])}` : 'Zaznacz pierwszy punkt'); $('mU').disabled = $('mC').disabled = !MEAS.list.length && !MEAS.cur; $('mH').hidden = !MEAS.on; for (const b of ['measB', 'measP']) $(b).setAttribute('aria-pressed', MEAS.on); $('pmT').textContent = MEAS.on ? $('mT').textContent : 'Stuknij w dowolne miejsce, żeby tam stanąć.'; measMap(); }
+function measSet(on) { MEAS.on = on; if (!on) MEAS.cur = null; measUI(); touch(); }
+function measMap() {   // to samo na planie działki
+  const g = $('mea'); if (!g) return; const z = $('map').classList.contains('z'), f = z ? .7 : 1.3, k = z ? .16 : .3, Y = d => 31 - d, dot = p => `<circle cx="${p[0]}" cy="${Y(p[2])}" r="${k}" class="md"/>`; g.innerHTML = MEAS.list.map(([a, b]) => { const t = measTxt(a, b), w = t.length * f * .56, x = (a[0] + b[0]) / 2, y = (Y(a[2]) + Y(b[2])) / 2; return `<path d="M${a[0]} ${Y(a[2])}L${b[0]} ${Y(b[2])}" class="ml" stroke-width="${k * .8}"/>${dot(a)}${dot(b)}<rect x="${x - w / 2}" y="${y - f * .72}" width="${w}" height="${f * 1.4}" rx="${f * .25}" class="mb"/><text x="${x}" y="${y + f * .34}" style="font-size:${f}px;fill:#fff">${t}</text>`; }).join('') + (MEAS.cur ? dot(MEAS.cur) : ''); }
+function measMapTap(x, d) { let b = null, bd = $('map').classList.contains('z') ? .3 : .6; for (const c of measCorners()) { const l = Math.hypot(c[0] - x, c[2] - d); if (l < bd) { bd = l; b = c; } } const p = b || [x, 0, d]; measAdd([p[0], x > HX && x < HX + LEN && d > HD && d < HD + DEP ? HY : .05, p[2]]); }
+function measBind() {
+  const c = renderer.domElement, all = () => [...MEAS.list.flat(), ...(MEAS.cur ? [MEAS.cur] : [])]; let dn = null, mv = 0, many = 0;
+  $('gl').addEventListener('pointerdown', e => { many++; if (!MEAS.on) return; dn = [e.pointerId, e.clientX, e.clientY]; mv = 0; let hit = null, bd = e.pointerType === 'touch' ? 26 : 14; for (const p of all()) { const s = measScr(...p); if (!s) continue; const l = Math.hypot(s[0] - e.clientX, s[1] - e.clientY); if (l < bd) { bd = l; hit = [p, s[0] - e.clientX, s[1] - e.clientY]; } } if (hit) { MEAS.drag = hit; e.stopPropagation(); try { $('gl').setPointerCapture(e.pointerId); } catch {} } }, true);
+  $('gl').addEventListener('pointermove', e => { if (!dn || e.pointerId !== dn[0]) return; mv = Math.max(mv, Math.hypot(e.clientX - dn[1], e.clientY - dn[2])); if (MEAS.drag && mv > 4) { e.stopPropagation(); const p = measPick(e.clientX + MEAS.drag[1], e.clientY + MEAS.drag[2]); if (p) { MEAS.drag[0].splice(0, 3, ...p); measUI(); touch(); } } }, true);
+  const up = e => { many = Math.max(0, many - 1); if (!dn || e.pointerId !== dn[0]) return; const d = MEAS.drag; MEAS.drag = null; dn = null; if (!MEAS.on || e.type !== 'pointerup' || mv > 8 || many) return; if (d && !MEAS.cur) return; measAdd(measPick(e.clientX, e.clientY)); }; $('gl').addEventListener('pointerup', up, true); $('gl').addEventListener('pointercancel', up, true);
+  $('measB').onclick = () => { closeAll(); measSet(!MEAS.on); }; $('measP').onclick = () => measSet(!MEAS.on); $('mX').onclick = () => measSet(false); $('mC').onclick = () => { MEAS.list = []; MEAS.cur = null; measUI(); touch(); }; $('mU').onclick = () => { MEAS.cur ? MEAS.cur = null : MEAS.list.pop(); measUI(); touch(); };
+}
